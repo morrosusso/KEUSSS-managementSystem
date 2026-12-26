@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Not allowed{% endblock %}
+{% block content %}<div class="alert alert-warning">You are logged in as <b>{{ who.username }}</b> (role: {{ who.get_role_display }}), which cannot open acceptance letters.
+Log out and log in with your admin or staff account, then accept the application again.</div>
+<a href="/admin/">Go to admin</a>{% endblock %}

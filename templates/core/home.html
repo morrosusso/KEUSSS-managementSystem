@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded shadow-sm text-center">
+ <h1 class="fw-bold">{{ school.school_name }}</h1>
+ {% if school.motto %}<p class="lead">{{ school.motto }}</p>{% endif %}
+ <div class="mt-3">
+  <a class="btn btn-brand btn-lg me-2" href="{% url 'accounts:login' %}">Portal login</a>
+  {% if apps_open %}<a class="btn btn-outline-success btn-lg" href="{% url 'students:apply' %}">Apply for admission</a>
+  {% else %}<span class="badge text-bg-secondary fs-6">Applications closed</span>{% endif %}
+ </div>
+</div>
+{% if notices %}<h5>Announcements</h5>{% for n in notices %}<div class="card mb-2"><div class="card-body"><b>{{ n.title }}</b><br>{{ n.body|linebreaksbr }}</div></div>{% endfor %}{% endif %}
+{% endblock %}

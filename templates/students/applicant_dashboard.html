@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load widget_tweaks %}{% block title %}My application{% endblock %}
+{% block sidebar %}<a class="list-group-item" href="{% url 'students:applicant_dashboard' %}">My application</a>
+<a class="list-group-item" href="{% url 'students:application_summary' %}">Download summary (PDF)</a>
+<a class="list-group-item" href="{% url 'accounts:password_change' %}">Change password</a>{% endblock %}
+{% block content %}
+<h4>My application <span class="badge text-bg-{% if app.status == 'ACCEPTED' %}success{% elif app.status == 'REJECTED' %}danger{% elif app.status == 'PENDING' %}warning{% else %}secondary{% endif %}">{{ app.get_status_display }}</span></h4>
+{% if app.status == "ACCEPTED" %}<div class="alert alert-success">Congratulations! You have been accepted{% if app.assigned_class %} into <b>{{ app.assigned_class }}</b>{% endif %}. Your Student ID, username and password are on your acceptance letter from the school office.</div>{% endif %}
+{% if app.status == "REJECTED" %}<div class="alert alert-danger">Your application was not successful. {{ app.review_remarks }}</div>{% endif %}
+{% if app.status == "PENDING" %}<div class="alert alert-info">Submitted. The school is reviewing your application.</div>{% endif %}
+{% if not locked %}
+<form method="post" enctype="multipart/form-data" class="card card-body mb-3">{% csrf_token %}{{ form.non_field_errors }}
+<div class="row">{% for f in form %}<div class="col-md-6 mb-2"><label class="form-label">{{ f.label }}</label>{% render_field f class="form-control" %}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div>
+<div><button class="btn btn-outline-secondary" name="save">Save draft</button>
+<button class="btn btn-brand" name="submit">Submit application</button></div></form>
+<div class="card card-body"><h6>Uploaded documents</h6><p class="small text-muted">Add more files here (PDF, PNG, JPG, WEBP, DOC, DOCX, max 10 MB each).</p>
+<form method="post" enctype="multipart/form-data" class="row g-2 mb-3">{% csrf_token %}<input type="hidden" name="upload_doc" value="1">
+<div class="col-md-4">{% render_field docform.label class="form-control" placeholder="Label" %}</div><div class="col-md-5">{% render_field docform.file class="form-control" %}</div><div class="col-md-3"><button class="btn btn-brand w-100">Upload</button></div></form>
+{% for d in app.documents.all %}<div class="d-flex justify-content-between border-bottom py-1"><a href="{{ d.file.url }}" target="_blank">{{ d.label }}</a>
+<form method="post" action="{% url 'students:delete_document' d.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form></div>{% empty %}<p class="text-muted">No documents yet.</p>{% endfor %}</div>
+{% endif %}
+{% endblock %}

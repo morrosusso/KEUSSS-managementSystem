@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5"><div class="card shadow-sm"><div class="card-body">
+<h4>Portal login</h4>
+<p class="text-muted small">Students: use your Student ID as username. Applicants: use your email.</p>
+<form method="post">{% csrf_token %}
+{{ form.non_field_errors }}
+<div class="mb-3"><label class="form-label">{{ form.username.label }}</label>{{ form.username }}</div>
+<div class="mb-3"><label class="form-label">Password</label>{{ form.password }}</div>
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn btn-brand w-100">Login</button></form>
+<hr><a href="{% url 'students:check_status' %}">Applied and got accepted? Get your ID and password here</a>
+{% if school.applications_open %}<hr><a href="{% url 'students:apply' %}">New applicant? Apply here</a>{% endif %}
+</div></div></div></div>
+{% endblock %}

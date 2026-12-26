@@ -1,0 +1,26 @@
+:root { --brand: #0b5d3b; }
+body { background: #f4f6f8; }
+.navbar-brand img { height: 32px; margin-right: 8px; }
+.topbar { background: var(--brand); }
+.topbar .nav-link, .topbar .navbar-brand { color: #fff !important; }
+.topbar .nav-link:hover { text-decoration: underline; }
+.sidebar .list-group-item { border: 0; border-left: 3px solid transparent; }
+.sidebar .list-group-item:hover { border-left-color: var(--brand); background: #eef6f1; }
+.stat { border-left: 4px solid var(--brand); }
+.stat .num { font-size: 1.8rem; font-weight: 700; }
+footer { font-size: .85rem; color: #666; }
+.btn-brand { background: var(--brand); color: #fff; }
+.btn-brand:hover { color: #fff; opacity: .9; }
+.landing { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #063b25, var(--brand) 55%, #1c8c5e); background-size: cover; background-position: center; }
+.landing-box { max-width: 760px; padding: 2rem; }
+.landing-logo { height: 90px; }
+.landing-about { max-width: 600px; }
+.landing-btn { border-radius: 40px; color: var(--brand); }
+.menubar { background: #fff; border-bottom: 1px solid #dde3e7; padding: .6rem 1rem; }
+.menubar .menu-wrap { display: flex; flex-wrap: wrap; gap: .5rem; }
+.menu-btn { flex: 0 0 auto; width: 118px; text-align: center; font-weight: 600; padding: .5rem 0; border-radius: 8px;
+  border: 2px solid var(--brand); color: var(--brand); background: #fff; text-decoration: none; }
+.menu-btn:hover { background: #eef6f1; color: var(--brand); }
+.menu-btn.active { background: var(--brand); color: #fff; }
+@media (max-width: 576px) { .menu-btn { width: calc(33.333% - .4rem); } }

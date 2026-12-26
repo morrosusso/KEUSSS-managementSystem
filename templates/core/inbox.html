@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Messages{% endblock %}
+{% block content %}<h4>Messages</h4>
+<div class="row"><div class="col-md-7">
+{% for m in msgs %}<div class="card mb-2 {% if m.pk in unread_ids %}border-success{% endif %}"><div class="card-body"><b>{{ m.subject }}</b> <small class="text-muted">from {{ m.sender }} · {{ m.sent_at|date:"d M H:i" }}</small><br>{{ m.body|linebreaksbr }}</div></div>{% empty %}<p>Inbox empty.</p>{% endfor %}
+</div><div class="col-md-5"><div class="card"><div class="card-body"><h6>New message</h6>
+<form method="post">{% csrf_token %}<input class="form-control mb-2" name="to" placeholder="Recipient username" required>
+<input class="form-control mb-2" name="subject" placeholder="Subject" required><textarea class="form-control mb-2" name="body" rows="4" required></textarea>
+<button class="btn btn-brand">Send</button></form></div></div></div></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Results{% endblock %}
+{% block content %}<h4>Results & report cards</h4>
+{% for d in data %}<h5>{{ d.student.full_name }} <small class="text-muted">{{ d.student.student_id }}</small></h5>
+{% for b in d.blocks %}<div class="card mb-3"><div class="card-body"><div class="d-flex justify-content-between"><h6>{{ b.card.term }}</h6>
+<a class="btn btn-sm btn-brand" href="{% url 'assessment:report_card' d.student.pk b.card.term.pk %}">Download report card (PDF)</a></div>
+<table class="table table-sm"><tr><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th></tr>
+{% for r in b.results %}<tr><td>{{ r.subject.name }}</td><td>{{ r.ca_score }}</td><td>{{ r.exam_score }}</td><td>{{ r.total }}</td><td>{{ r.grade }}</td></tr>{% endfor %}</table></div></div>
+{% empty %}<p class="text-muted">No report cards have been released yet.</p>{% endfor %}{% endfor %}{% endblock %}

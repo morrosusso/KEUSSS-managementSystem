@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Check application{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+<h4>Check my application</h4>
+{% if not checked %}
+<p class="text-muted small">Use the email and password you registered with.</p>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post">{% csrf_token %}<input class="form-control mb-2" type="email" name="email" placeholder="Email" required>
+<input class="form-control mb-3" type="password" name="password" placeholder="Password" required><button class="btn btn-brand w-100">Check</button></form>
+{% else %}
+<p>Applicant: <b>{{ app.full_name }}</b></p>
+{% if student %}
+<div class="alert alert-success"><b>Accepted!</b> {% if student.current_class %}Class: <b>{{ student.current_class }}</b>{% endif %}</div>
+<table class="table table-sm"><tr><th>Student ID (username)</th><td>{{ student.student_id }}</td></tr>
+<tr><th>Password</th><td>{{ student.initial_password|default:"(already changed)" }}</td></tr></table>
+<a class="btn btn-brand w-100 mb-2" href="{% url 'students:applicant_letter' %}">Download admission letter (PDF)</a>
+<a class="btn btn-outline-secondary w-100" href="{% url 'accounts:login' %}">Go to login</a>
+{% else %}<div class="alert alert-info">Status: <b>{{ app.get_status_display }}</b>.{% if app.status == "REJECTED" %} {{ app.review_remarks }}{% endif %}</div>{% endif %}
+{% endif %}
+</div></div></div></div>{% endblock %}

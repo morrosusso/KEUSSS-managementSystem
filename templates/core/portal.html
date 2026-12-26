@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Portal{% endblock %}
+{% block content %}
+<div class="row justify-content-center g-3 mt-2">
+ <div class="col-md-5"><div class="card shadow-sm h-100"><div class="card-body text-center p-4">
+  <h4>Admissions</h4>
+  {% if apps_open %}<span class="badge text-bg-success fs-6 mb-3">Admissions are OPEN</span><p>Apply online and track your application.</p>
+   <a class="btn btn-brand btn-lg w-100" href="{% url 'students:apply' %}">Apply now</a>
+  {% else %}<span class="badge text-bg-secondary fs-6 mb-3">Admissions are CLOSED</span><p>{{ school.admissions_message }}</p>
+   <button class="btn btn-secondary btn-lg w-100" disabled>Applications closed</button>{% endif %}
+  <p class="small mt-3 mb-0">Already applied? <a href="{% url 'accounts:login' %}">Login</a> · <a href="{% url 'students:check_status' %}">Check my application result</a></p>
+ </div></div></div>
+ <div class="col-md-5"><div class="card shadow-sm h-100"><div class="card-body text-center p-4">
+  <h4>School account</h4><p>Students, parents and staff log in here.</p>
+  {% if user.is_authenticated %}<a class="btn btn-brand btn-lg w-100" href="{% url 'core:dashboard' %}">Go to my dashboard</a>
+  {% else %}<a class="btn btn-brand btn-lg w-100" href="{% url 'accounts:login' %}">Login to your account</a>{% endif %}
+ </div></div></div>
+</div>
+{% endblock %}

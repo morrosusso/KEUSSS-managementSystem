@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Upload grades{% endblock %}
+{% block content %}<h4>Upload grades (CSV)</h4>
+<div class="card card-body mb-3">
+<p>Columns: <code>student_id, subject_code, ca_score, exam_score</code> (CA out of 40, Exam out of 60). The student ID is the student's username. <a href="{% url 'assessment:sample_csv' %}">Download template</a></p>
+<form method="post" enctype="multipart/form-data" class="row g-2">{% csrf_token %}
+<div class="col-md-3"><select name="term" class="form-select">{% for t in terms %}<option value="{{ t.pk }}" {% if current and current.pk == t.pk %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<div class="col-md-5"><input type="file" name="csv_file" accept=".csv" class="form-control" required></div>
+<div class="col-md-2"><button class="btn btn-brand w-100">Upload</button></div></form></div>
+{% if report %}<div class="alert alert-success">Created {{ report.created }}, updated {{ report.updated }}.</div>
+{% if report.errors %}<div class="alert alert-warning"><b>{{ report.errors|length }} row(s) skipped:</b><ul class="mb-0">{% for e in report.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}{% endif %}
+{% endblock %}

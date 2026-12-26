@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h4>Welcome, {{ user.get_full_name|default:user.username }} <small class="text-muted fs-6">{{ user.get_role_display }}{% if term %} · {{ term }}{% endif %}</small></h4>
+{% if must_change %}<div class="alert alert-warning">You are using a temporary password. Please <a href="{% url 'accounts:password_change' %}">change it</a>.</div>{% endif %}
+{% if unread %}<div class="alert alert-info">You have {{ unread }} unread message(s). <a href="{% url 'core:inbox' %}">Open</a></div>{% endif %}
+
+{% if kind == "management" %}
+<div class="row g-3 mb-3">
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.students }}</div>Students</div></div></div>
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.staff }}</div>Staff</div></div></div>
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.pending }}</div>Pending applications</div></div></div>
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.flagged }}</div>Behaviour flags</div></div></div>
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.present_today }} / {{ stats.absent_today }}</div>Present / absent today</div></div></div>
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.staff_absent }}</div>Staff absent today</div></div></div>
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.notes_pending }}</div>Lesson notes to approve</div></div></div>
+ <div class="col-6 col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ stats.leave_pending }}</div>Leave requests pending</div></div></div>
+</div>
+<div class="row g-3">
+ <div class="col-md-6"><div class="card"><div class="card-body"><h6>Financial snapshot</h6>Collected: <b>{{ stats.collected }}</b> · Spent: <b>{{ stats.spent }}</b></div></div></div>
+ <div class="col-md-6"><div class="card"><div class="card-body"><h6>Enrolment by grade</h6>
+  {% for g in by_grade %}Grade {{ g.current_class__grade|default:"?" }}: <b>{{ g.n }}</b>{% if not forloop.last %} · {% endif %}{% endfor %}</div></div></div>
+</div>
+<p class="mt-3"><a class="btn btn-brand" href="/admin/students/submittedapplication/">Review applications</a>
+<a class="btn btn-outline-secondary" href="/admin/">Open admin panel</a></p>
+
+{% elif kind == "bursar" %}
+<div class="row g-3 mb-3">
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ fin.billed }}</div>Billed</div></div></div>
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ fin.paid }}</div>Collected</div></div></div>
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ fin.outstanding }}</div>Outstanding</div></div></div>
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ fin.spent }}</div>Expenditure</div></div></div>
+</div>
+<h6>Recent payments</h6><table class="table table-sm bg-white"><tr><th>Receipt</th><th>Student</th><th>Amount</th><th>Date</th><th></th></tr>
+{% for p in recent_payments %}<tr><td>{{ p.receipt_no }}</td><td>{{ p.invoice.student }}</td><td>{{ p.amount }}</td><td>{{ p.date }}</td><td><a href="{% url 'finance:receipt' p.pk %}">PDF</a></td></tr>{% endfor %}</table>
+<a class="btn btn-brand" href="/admin/finance/">Open finance admin</a>
+
+{% elif kind == "teacher" %}
+<div class="row"><div class="col-md-6"><h6>My timetable</h6><table class="table table-sm bg-white">
+{% for s in slots %}<tr><td>{{ s.get_day_display }}</td><td>P{{ s.period }}</td><td>{{ s.school_class }}</td><td>{{ s.subject.code }}</td></tr>{% empty %}<tr><td>No lessons scheduled.</td></tr>{% endfor %}</table></div>
+<div class="col-md-6"><h6>My classes</h6><ul class="list-group mb-3">{% for a in assignments %}<li class="list-group-item">{{ a.school_class }} – {{ a.subject.name }}</li>{% empty %}<li class="list-group-item">None assigned.</li>{% endfor %}</ul>
+<h6>Lesson notes</h6><ul class="list-group mb-2">{% for n in my_notes %}<li class="list-group-item">{{ n.topic }} <span class="badge text-bg-secondary">{{ n.get_status_display }}</span></li>{% endfor %}</ul>
+<a class="btn btn-outline-secondary btn-sm" href="/admin/academics/lessonnote/add/">Upload lesson note</a></div></div>
+
+{% elif kind == "family" %}
+{% for k in kids %}<div class="card mb-3"><div class="card-body"><h5>{{ k.s.full_name }} <small class="text-muted">{{ k.s.student_id }} · {{ k.s.current_class|default:"No class yet" }}</small></h5>
+<p>Fee balance: <b>{{ k.balance }}</b> · Present: {{ k.present }} · Absent: {{ k.absent }}</p>
+<table class="table table-sm">{% for i in k.invoices %}<tr><td>{{ i.fee_type.name }}</td><td>{{ i.amount }}</td><td>Paid {{ i.paid }}</td>
+<td>{% for p in i.payments.all %}<a href="{% url 'finance:receipt' p.pk %}">{{ p.receipt_no }}</a> {% endfor %}</td></tr>{% endfor %}</table>
+<a class="btn btn-brand btn-sm" href="{% url 'assessment:my_results' %}">Results & report cards</a>
+{% if user.role == "STUDENT" %}<a class="btn btn-outline-success btn-sm" href="{% url 'students:my_letter' %}">Download my admission letter (PDF)</a>{% endif %}</div></div>
+{% empty %}<p>No student linked to this account yet.</p>{% endfor %}
+
+{% else %}
+<h6>My duty roster</h6><table class="table table-sm bg-white">{% for d in duties %}<tr><td>{{ d.date }}</td><td>{{ d.duty }}</td><td>{{ d.shift }}</td><td>{{ d.location }}</td></tr>{% empty %}<tr><td>No upcoming duties.</td></tr>{% endfor %}</table>
+{% endif %}
+
+<h6 class="mt-4">Notices</h6>
+{% for n in notices %}<div class="card mb-2"><div class="card-body py-2"><b>{{ n.title }}</b> – {{ n.body|truncatewords:30 }}</div></div>{% empty %}<p class="text-muted">No notices.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Profile{% endblock %}
+{% block content %}<div class="card shadow-sm col-md-6"><div class="card-body"><h4>{{ user.get_full_name|default:user.username }}</h4>
+<p class="mb-1">Username / ID: <b>{{ user.username }}</b></p><p class="mb-1">Role: {{ user.get_role_display }}</p>
+<p>Email: {{ user.email|default:"-" }}</p><a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Change password</a></div></div>{% endblock %}

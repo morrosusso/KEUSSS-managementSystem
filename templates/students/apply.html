@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load widget_tweaks %}{% block title %}Apply{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+<h4>Apply for admission</h4>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}<div class="mb-3"><label class="form-label">{{ f.label }}</label>{% render_field f class="form-control" %}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+<button class="btn btn-brand w-100">Create account</button></form>
+<hr><a href="{% url 'accounts:login' %}">Already applied? Login to track your application</a>
+</div></div></div></div>{% endblock %}

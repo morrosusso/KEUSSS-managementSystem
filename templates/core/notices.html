@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Notices{% endblock %}
+{% block content %}<h4>Notice board</h4>
+{% for n in notices %}<div class="card mb-2"><div class="card-body"><b>{{ n.title }}</b>
+<span class="badge text-bg-light">{{ n.get_audience_display }}{% if n.department %} · {{ n.department }}{% endif %}</span>
+<small class="text-muted float-end">{{ n.created_at|date:"d M Y" }}</small><br>{{ n.body|linebreaksbr }}</div></div>{% empty %}<p>No notices.</p>{% endfor %}{% endblock %}

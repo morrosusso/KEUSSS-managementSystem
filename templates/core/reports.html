@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block content %}
+<h4>Reports & analytics {% if term %}<small class="text-muted fs-6">{{ term }}</small>{% endif %}</h4>
+<div class="row g-3 mb-3">
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ total }}</div>Active students</div></div></div>
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ staff_total }}</div>Staff</div></div></div>
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ sen }}</div>SEN flagged</div></div></div>
+ <div class="col-md-3"><div class="card stat"><div class="card-body"><div class="num">{{ fees_paid }} / {{ fees_billed }}</div>Fees collected / billed</div></div></div>
+</div>
+<h6>Enrolment by grade and gender</h6>
+<table class="table table-sm bg-white"><tr><th>Grade</th><th>Male</th><th>Female</th><th>Total</th></tr>
+{% for g in gender_by_grade %}<tr><td>{{ g.current_class__grade|default:"-" }}</td><td>{{ g.male }}</td><td>{{ g.female }}</td><td>{{ g.total }}</td></tr>{% empty %}<tr><td colspan="4">No data.</td></tr>{% endfor %}</table>
+<h6>Staff qualification distribution</h6>
+<table class="table table-sm bg-white">{% for q in quals %}<tr><td>{{ q.label }}</td><td>{{ q.n }}</td></tr>{% empty %}<tr><td>No staff profiles yet.</td></tr>{% endfor %}</table>
+<h6>Class performance comparison</h6>
+<table class="table table-sm bg-white"><tr><th>Class</th><th>Average</th><th>Pass rate %</th></tr>
+{% for p in perf %}<tr><td>{{ p.cls }}</td><td>{{ p.avg }}</td><td>{{ p.pass }}</td></tr>{% empty %}<tr><td colspan="3">No results yet.</td></tr>{% endfor %}</table>
+<h5 id="cluster" class="mt-4">Cluster / MoBSE</h5>
+<h6>Submitted reports</h6>
+<ul class="list-group mb-3">{% for r in cluster_reports %}<li class="list-group-item"><b>{{ r.title }}</b> ({{ r.get_kind_display }}, {{ r.week_of }})<br>{{ r.body|linebreaksbr }}{% if r.file %}<br><a href="{{ r.file.url }}">Download</a>{% endif %}</li>{% empty %}<li class="list-group-item">None.</li>{% endfor %}</ul>
+<h6>ICT infrastructure</h6>
+<table class="table table-sm bg-white"><tr><th>Item</th><th>Total</th><th>Working</th></tr>{% for a in ict %}<tr><td>{{ a.item }}</td><td>{{ a.quantity }}</td><td>{{ a.working }}</td></tr>{% endfor %}</table>
+{% endblock %}

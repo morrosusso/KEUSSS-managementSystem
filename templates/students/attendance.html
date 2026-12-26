@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Attendance{% endblock %}
+{% block content %}<h4>Student attendance – {{ today }}</h4>
+<form method="get" class="mb-3 row g-2"><div class="col-auto"><select name="class" class="form-select" onchange="this.form.submit()"><option value="">Choose class…</option>
+{% for c in classes %}<option value="{{ c.pk }}" {% if klass and klass.pk == c.pk %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div></form>
+{% if klass %}<form method="post">{% csrf_token %}<input type="hidden" name="class" value="{{ klass.pk }}">
+<table class="table table-sm bg-white"><tr><th>ID</th><th>Name</th><th>Status</th></tr>
+{% for s, st in rows %}<tr><td>{{ s.student_id }}</td><td>{{ s.full_name }}</td><td>
+<select name="s{{ s.pk }}" class="form-select form-select-sm"><option value="P" {% if st == "P" %}selected{% endif %}>Present</option><option value="A" {% if st == "A" %}selected{% endif %}>Absent</option><option value="L" {% if st == "L" %}selected{% endif %}>Late</option><option value="E" {% if st == "E" %}selected{% endif %}>Excused</option></select></td></tr>
+{% empty %}<tr><td colspan="3">No students in this class.</td></tr>{% endfor %}</table>
+<button class="btn btn-brand">Save attendance</button></form>{% endif %}{% endblock %}

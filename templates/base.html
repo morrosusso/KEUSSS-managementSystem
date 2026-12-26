@@ -1,0 +1,75 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Portal{% endblock %} – {{ school.school_name }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="{% static 'css/portal.css' %}" rel="stylesheet">
+<style>:root{--brand: {{ school.theme_color|default:"#0b5d3b" }};}</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg topbar">
+ <div class="container-fluid">
+  <a class="navbar-brand fw-bold" href="{% url 'core:portal' %}">{% if school.logo %}<img src="{{ school.logo.url }}" alt="">{% endif %}{{ school.school_name }}</a>
+  <button class="navbar-toggler bg-light" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav">
+   <ul class="navbar-nav me-auto"></ul>
+   <ul class="navbar-nav">
+    {% if user.is_authenticated %}
+     {% if user.is_staff %}<li class="nav-item"><a class="nav-link" href="/admin/">Admin panel</a></li>{% endif %}
+     <li class="nav-item"><a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a></li>
+     <li class="nav-item"><a class="nav-link" href="{% url 'accounts:profile' %}">{{ user.get_full_name|default:user.username }}</a></li>
+     <li class="nav-item"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="nav-link btn btn-link">Logout</button></form></li>
+    {% else %}
+     <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Login</a></li>
+    {% endif %}
+   </ul>
+  </div>
+ </div>
+</nav>
+{% if user.is_authenticated and user.is_school_staff or user.role == "CLUSTER_MONITOR" %}
+<div class="menubar"><div class="menu-wrap">
+ <a class="menu-btn {% if request.path == '/portal/' or request.path == '/' %}active{% endif %}" href="{% url 'core:home' %}">Home</a>
+ {% if perms.academics %}<a class="menu-btn {% if '/admin/academics' in request.path %}active{% endif %}" href="/admin/academics/">Academics</a>{% endif %}
+ {% if perms.students %}<a class="menu-btn {% if '/admin/students' in request.path %}active{% endif %}" href="/admin/students/student/">Students</a>{% endif %}
+ {% if perms.hr or perms.accounts %}<a class="menu-btn {% if '/admin/hr' in request.path or '/admin/accounts' in request.path %}active{% endif %}" href="/admin/hr/">Staff</a>{% endif %}
+ {% if perms.finance %}<a class="menu-btn {% if '/admin/finance' in request.path %}active{% endif %}" href="/admin/finance/">Finance</a>{% endif %}
+ {% if perms.library_mgmt %}<a class="menu-btn {% if '/admin/library' in request.path %}active{% endif %}" href="/admin/library_mgmt/">Library</a>{% endif %}
+ {% if perms.pta %}<a class="menu-btn {% if '/admin/pta' in request.path %}active{% endif %}" href="/admin/pta/">PTA</a>{% endif %}
+ {% if user.is_admin_permission or user.role == "CLUSTER_MONITOR" %}<a class="menu-btn {% if request.path == '/reports/' %}active{% endif %}" href="{% url 'core:reports' %}">Reports</a>
+ <a class="menu-btn" href="{% if perms.cluster %}/admin/cluster/{% else %}{% url 'core:reports' %}#cluster{% endif %}">Cluster</a>{% endif %}
+</div></div>
+{% endif %}
+<div class="container-fluid my-3">
+ <div class="row">
+  {% if user.is_authenticated %}
+  <div class="col-md-2 mb-3 sidebar">
+   <div class="list-group shadow-sm">
+    {% block sidebar %}
+    <a class="list-group-item" href="{% url 'core:dashboard' %}">Dashboard</a>
+    <a class="list-group-item" href="{% url 'core:notices' %}">Notice board</a>
+    <a class="list-group-item" href="{% url 'core:inbox' %}">Messages</a>
+    {% if user.role == "STUDENT" or user.role == "PARENT" %}<a class="list-group-item" href="{% url 'assessment:my_results' %}">Results & report cards</a>{% endif %}
+    {% if user.is_school_staff and user.is_teaching %}
+     <a class="list-group-item" href="{% url 'students:attendance' %}">Student attendance</a>
+     <a class="list-group-item" href="{% url 'assessment:upload' %}">Upload grades (CSV)</a>
+     <a class="list-group-item" href="{% url 'assessment:broadsheet' %}">Broadsheet</a>
+    {% endif %}
+    {% if user.is_admin_permission %}<a class="list-group-item" href="{% url 'core:reports' %}">Reports & analytics</a>{% endif %}
+    <a class="list-group-item" href="{% url 'accounts:password_change' %}">Change password</a>
+    {% endblock %}
+   </div>
+  </div>
+  <div class="col-md-10">
+  {% else %}<div class="col-12">{% endif %}
+   {% for m in messages %}<div class="alert alert-{% if m.tags == "error" %}danger{% else %}{{ m.tags|default:"info" }}{% endif %}">{{ m }}</div>{% endfor %}
+   {% block content %}{% endblock %}
+  </div>
+ </div>
+</div>
+<footer class="text-center py-3 border-top bg-white">
+ <strong>{{ school.school_name }}</strong>{% if school.address %} · {{ school.address }}{% endif %}{% if school.phone %} · {{ school.phone }}{% endif %}{% if school.email %} · {{ school.email }}{% endif %}
+ · Portal v{{ school.system_version }}
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>
